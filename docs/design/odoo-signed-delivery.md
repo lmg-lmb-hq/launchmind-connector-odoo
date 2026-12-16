@@ -10,8 +10,10 @@ customer module, or activate a customer rollout.
 Move Odoo webhooks from bearer-only delivery to timestamped, replay-protected
 HMAC without breaking installations that have not upgraded. Once an
 installation enters the signed transition, neither side may fall back to
-bearer delivery after a signature failure. The receiver must enforce Odoo 18
-from its actual runtime, not from the module version string.
+bearer delivery after a signature failure. The Launchmind-maintained native
+addon must enforce Odoo 18 from its actual runtime (not from the module
+version string), while platform-side registration, confirmation, and IndexNow
+accept Odoo 17.0 and 18.0 bound per enrollment.
 
 ## First-principles derivation
 
@@ -54,8 +56,13 @@ from its actual runtime, not from the module version string.
    delivery bodies or authorization headers.
 5. Each signed request ID is admitted at most once across Odoo workers and
    restarts. A retry uses a new request ID.
-6. Only an Odoo 18 runtime can install, connect, or confirm an enrollment.
-   The module-reported version and the actual runtime version are distinct.
+6. The Launchmind-maintained native addon enforces Odoo 18 on install and
+   Connect. Platform-side registration, confirmation, and IndexNow accept
+   Odoo 17.0 and 18.0 runtimes bound per enrollment to their recorded
+   `runtime_series`, and reject unsupported or mismatched runtimes;
+   ordinary signed article delivery trusts the confirmed enrollment rather
+   than re-checking live runtime. The module-reported version and the actual
+   runtime version are distinct.
 7. A confirmed installation can be replaced only with proof from its
    active HMAC key. API-key-only recovery is not allowed; loss of the
    active database/key goes through support.
@@ -77,7 +84,7 @@ and visible; it does not silently switch to a weaker credential.
 | Explicit per-installation transition | Jeffrey, 2026-11-20 plan | Kept; key generations and state live in `odoo_enrollments` |
 | Legacy compatibility before upgrade | Jeffrey, 2026-11-20 plan | Kept; legacy mode exists only before enrollment history |
 | No fallback after signed failure | Jeffrey, 2026-11-20 plan | Kept; pending state holds delivery, confirmed state has no bearer credential |
-| Odoo 18 support and incompatible-version block | Jeffrey, 2026-11-20 plan | Kept; pre-init, Connect, registration, and confirmation check actual runtime |
+| Odoo 18 native addon support and platform 17.0/18.0 runtime block | Jeffrey, 2026-11-20 plan; updated 2026-12-15 | Native addon stays Odoo 18-only (pre-init/Connect); platform registration, confirmation, and IndexNow accept 17.0 and 18.0 bound per enrollment and reject other runtimes |
 | Replacement requires the active HMAC proof | Jeffrey, AskUser, 2026-11-20 | Kept; lost-key recovery is support-led |
 | No customer install, production migration, live publication, or rollout | Jeffrey, 2026-11-20 plan | Kept; local isolated proof only |
 
@@ -107,11 +114,16 @@ history or restores legacy delivery.
 The module stores current and pending key slots in `ir.config_parameter`.
 When a current key exists, Connect signs enrollment changes with it. An
 initial legacy installation may use the API key to request its first pending
-key. Registration is idempotent for the same installation ID and returns
-the same unexpired pending key. A legacy registration cannot overwrite or
-reset any enrollment history. An API-key-authenticated retry may retrieve an
-initial unexpired pending grant only for the same installation and exact
-requested URL, while no confirmed generation has ever existed. After expiry,
+key. Registration is idempotent for the same installation ID, exact
+requested URL, and `runtime_series`, returning the same unexpired pending
+key (or confirmed key when no pending generation exists). A cross-series
+registration (17.0 to 18.0 or 18.0 to 17.0) for the same installation and
+URL supersedes an unconfirmed pending key or rotates a confirmed key (with
+active HMAC proof) to a fresh pending generation. A legacy registration
+cannot overwrite or reset any enrollment history. An API-key-authenticated
+retry may retrieve an initial unexpired pending grant only for the same
+installation, exact requested URL, and `runtime_series`, while no
+confirmed generation has ever existed. After expiry,
 that same initial installation may obtain a fresh pending generation. A
 different installation or URL requires the active confirmed HMAC key, or
 support if no such key is available. Every signed registration consumes a
@@ -122,7 +134,8 @@ superseded between route verification and mutation cannot authorize a change.
 
 The transition has two committed steps:
 
-1. Connect validates actual Odoo 18 runtime, identifies the installation,
+1. Connect validates actual runtime (Odoo 18 in the native addon; 17.0 or
+   18.0 on the platform), identifies the installation,
    and requests a pending key. Launchmind persists it before returning the
    key to Odoo over HTTPS.
 2. The cron sends a signed `installation.confirm` challenge. Odoo validates
@@ -208,8 +221,9 @@ UUID.
 ## Pre-mortem
 
 1. **Lost Connect response:** Launchmind has a pending row but Odoo has not
-   stored its key. Registration for the same installation returns the same
-   pending key; the sender holds article work until confirmation.
+   stored its key. Registration for the same installation, exact URL, and
+   `runtime_series` returns the same unexpired pending key; the sender
+   holds article work until confirmation.
 2. **Lost confirmation acknowledgement:** Odoo has promoted the key but the
    platform remains pending. The cron replays confirmation with a fresh
    request ID; Odoo re-acknowledges the active key. Article work remains
@@ -246,7 +260,7 @@ and key state auditable and atomic.
 | Duplicate request ID, including concurrent workers/restart | Unique receipt admission; duplicate is rejected without a second native effect |
 | Request older/newer than 300-second skew window | Reject; clock diagnosis only |
 | Pending enrollment expires or URL conflicts | Keep the subscription held; same installation retries or operator repairs; no legacy fallback |
-| Odoo 17/19 or malformed runtime report | Block install/connect/confirm before enrollment or article writes |
+| Unsupported runtime (e.g. Odoo 16/19), cross-series mismatch, or malformed runtime report | Native addon blocks non-18 install/Connect; platform blocks unsupported or mismatched runtimes at registration, confirmation, and IndexNow permit (ordinary signed article delivery trusts the confirmed enrollment) |
 | Cross-origin redirect | Existing redirect policy drops credentials/signature and fails closed |
 | API key alone attempts to replace confirmed key | Reject; require active HMAC proof or support-led recovery |
 | Old module registers after HMAC enrollment began | Return `upgrade_required`; do not delete enrollment history |

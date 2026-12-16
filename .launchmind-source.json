@@ -1,7 +1,7 @@
 {
   "format": 1,
   "source_repository": "Promesses-alfa/Launchmind.io",
-  "source_sha": "8e3067ca4f2652dc289336dd7512b56599a6cea9",
+  "source_sha": "bc5e9bdd269b76c7c64643ee23653428dd8027ba",
   "files": [
     {
       "path": "docs/design/odoo-discovery-measurement.md",
@@ -13,7 +13,7 @@
     },
     {
       "path": "docs/design/odoo-signed-delivery.md",
-      "sha256": "e33ba34fa72811fdfe27af2eb59501d7e7da2fcdfe4a5c9386b88697e6f857c3"
+      "sha256": "ca948c6d038871c6c5897fcfeac276871c555999830fa627054ba3769a3fe86d"
     },
     {
       "path": "docs/design/pebble-odoo-parity-gaps.md",
