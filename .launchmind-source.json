@@ -1,7 +1,7 @@
 {
   "format": 1,
   "source_repository": "Promesses-alfa/Launchmind.io",
-  "source_sha": "bc5e9bdd269b76c7c64643ee23653428dd8027ba",
+  "source_sha": "58abd436d2c7e36e2baf92f72533c6d469c0b1d4",
   "files": [
     {
       "path": "docs/design/odoo-discovery-measurement.md",
@@ -21,11 +21,11 @@
     },
     {
       "path": "docs/evidence/pebble-decisions.tsv",
-      "sha256": "c829960e59a443536bfb59e97f01c353b1d2317e28c024e323d1311ca00cc6f4"
+      "sha256": "d663e63b9a7e097bb19114d38888ffb5c8bd21076f7af2446f4ded4e958b43ad"
     },
     {
       "path": "docs/plans/pebble-odoo-pilot.md",
-      "sha256": "65420f1e17cd5c3ca38ba68aa3806513e5e1d88c336dcab94a684c9ae6de99cb"
+      "sha256": "593fc70516ad6b91603161f0a3233ac08f47137957a49a6f87ca141723996fe1"
     },
     {
       "path": "launchmind_blog/CHANGELOG.md",
@@ -149,7 +149,7 @@
     },
     {
       "path": "launchmind_blog/utils/html_sanitize.py",
-      "sha256": "d41d89e50bf2532dccf17158229fcb3b84554b43b343d7281435474d0e87b401"
+      "sha256": "7c2365d4ff1a801e7baa8e80007d1a2f8fbbab673af1e227b4ce8b21073a96ff"
     },
     {
       "path": "launchmind_blog/utils/media.py",

@@ -2,7 +2,7 @@
 """HTML-sanitatiebarriere voor de Odoo-connector (milestone M3).
 
 Het platform levert artikel-HTML nooit gesaneerd aan de connectors (zie
-``docs/content-allowlist.md`` sectie 7). Elke surface legt daarom zijn eigen
+``docs/architecture/content-allowlist.md`` sectie 7). Elke surface legt daarom zijn eigen
 barriere op de grens waar hij de feed ontvangt. Voor Odoo is dat core's eigen
 ``odoo.tools.html_sanitize`` (Odoo 18), een bewezen en onderhouden sanitizer.
 

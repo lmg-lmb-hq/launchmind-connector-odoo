@@ -363,10 +363,10 @@ review and merge controls remain authoritative.
 
 ### Source and scope
 
-The supplied [workflow diagram](../references/pstack-workflow.png) is the
+The supplied [workflow diagram](../guides/assets/pstack-workflow.png) is the
 operator's intended stage map. The upstream reference is pinned to
 [pstack e58dd04](https://github.com/cursor/plugins/tree/e58dd043600587dbaf58ba315e7f2b38373eeb43/pstack).
-The [skill audit](../research/pstack-skill-audit.md) records exact ports,
+The [skill audit](../archive/research/pstack-skill-audit.md) records exact ports,
 equivalents, missing pieces and runtime constraints.
 
 This is a named adaptation, not an unmodified pstack installation. Factory
